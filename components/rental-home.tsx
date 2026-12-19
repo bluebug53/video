@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, BedDouble, Heart, MapPin, Maximize2, Menu, Search, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BedDouble, Heart, MapPin, Maximize2, Menu, Search, ShieldCheck, SlidersHorizontal, X } from "lucide-react";
 
 export type RentalListing = {
   slug: string;
@@ -27,6 +27,7 @@ export default function RentalHome({ listings }: { listings: RentalListing[] }) 
   const [maxRent, setMaxRent] = useState("Tüm bütçeler");
   const [bedrooms, setBedrooms] = useState("Herhangi");
   const [saved, setSaved] = useState<string[]>([]);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const visibleListings = useMemo(() => listings.filter((listing) => {
     const districtMatch = district === "Tüm bölgeler" || listing.district === district;
@@ -53,8 +54,14 @@ export default function RentalHome({ listings }: { listings: RentalListing[] }) 
             <a href="#about">Nasıl çalışır?</a>
           </nav>
           <a className="header-action" href="#homes">Evini kiraya ver <ArrowUpRight size={16} aria-hidden="true" /></a>
-          <button className="mobile-menu" type="button" aria-label="Menüyü aç"><Menu size={22} /></button>
+          <button className="mobile-menu" type="button" aria-label={mobileMenuOpen ? "Menüyü kapat" : "Menüyü aç"} aria-expanded={mobileMenuOpen} aria-controls="mobile-navigation" onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}</button>
         </div>
+        {mobileMenuOpen && <nav className="mobile-nav" id="mobile-navigation" aria-label="Mobil menü">
+          <a href="#homes" onClick={() => setMobileMenuOpen(false)}>Kiralık evler</a>
+          <a href="#neighborhoods" onClick={() => setMobileMenuOpen(false)}>Semt rehberi</a>
+          <a href="#about" onClick={() => setMobileMenuOpen(false)}>Nasıl çalışır?</a>
+          <a href="#homes" onClick={() => setMobileMenuOpen(false)}>Evini kiraya ver <ArrowUpRight size={15} aria-hidden="true" /></a>
+        </nav>}
       </header>
 
       <section className="hero" id="top">
@@ -96,7 +103,7 @@ export default function RentalHome({ listings }: { listings: RentalListing[] }) 
           <div><p className="eyebrow section-eyebrow">SANA GÖRE SEÇTİK</p><h2>İyi hissettiren <em>evler.</em></h2><p className="section-subtitle">İki semt, birbirinden güzel yaşamlar.</p></div>
           <a className="text-link" href="#neighborhoods">Semtleri keşfet <ArrowRight size={16} /></a>
         </div>
-        <div className="listing-toolbar"><span>{visibleListings.length} ev bulundu</span><button className="sort-button" type="button"><SlidersHorizontal size={16} /> Filtreler <span className="filter-count">{[district !== "Tüm bölgeler", maxRent !== "Tüm bütçeler", bedrooms !== "Herhangi"].filter(Boolean).length || ""}</span></button></div>
+        <div className="listing-toolbar"><span>{visibleListings.length} ev bulundu</span><button className="sort-button" type="button" aria-label="Arama filtrelerini temizle" onClick={() => { setDistrict("Tüm bölgeler"); setMaxRent("Tüm bütçeler"); setBedrooms("Herhangi"); }}><SlidersHorizontal size={16} /> Filtreler <span className="filter-count">{[district !== "Tüm bölgeler", maxRent !== "Tüm bütçeler", bedrooms !== "Herhangi"].filter(Boolean).length || ""}</span></button></div>
         {visibleListings.length > 0 ? (
           <div className="listing-grid">
             {visibleListings.map((listing, index) => (
